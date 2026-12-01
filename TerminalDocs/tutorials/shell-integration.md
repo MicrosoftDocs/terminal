@@ -3,7 +3,7 @@ title: Shell integration in the Windows Terminal
 description: In this tutorial, you learn how to configure your shell to enable shell integration features in the Windows Terminal
 author: zadjii-msft
 ms.author: migrie
-ms.date: 05/23/2023
+ms.date: 12/18/2025
 ms.topic: tutorial
 #Customer intent: As a developer or IT admin, I want to enable shell integration
 ---
@@ -16,6 +16,9 @@ ms.topic: tutorial
     - [PowerShell (`pwsh.exe`)](#powershell-pwshexe)
     - [Command Prompt](#command-prompt)
     - [Bash](#bash)
+    - [Zsh](#zsh)
+    - [Fish](#fish)
+      - [Starship Setup](#starship-setup)
   - [Shell integration features](#shell-integration-features)
     - [Open new tabs in the same working directory](#open-new-tabs-in-the-same-working-directory)
     - [Show marks for each command in the scrollbar](#show-marks-for-each-command-in-the-scrollbar)
@@ -46,6 +49,7 @@ For the following sequences:
 
 The relevant supported shell integration sequences as of Terminal v1.18 are:
 
+* `OSC 9 ; 9 ; <CWD> ST` ("_ConEmu Set working directory_") - Tell the Terminal what the current working directory is. `CWD` needs to be a **Windows** filesystem path for this to work. If using this in WSL or cygwin, you'll need to use `wslpath` or `cygpath`.
 * `OSC 133 ; A ST` ("_FTCS_PROMPT_") - The start of a prompt.
 * `OSC 133 ; B ST` ("_FTCS_COMMAND_START_") - The start of a commandline (READ: the end of the prompt).
 * `OSC 133 ; C ST` ("_FTCS_COMMAND_EXECUTED_") - The start of the command output / the end of the commandline.
@@ -88,7 +92,7 @@ To enable these features in the Terminal, you'll want to add the following to yo
 ]
 ```
 
-How you enable these marks in your shell varies from shell to shell. Below are tutorials for CMD, PowerShell and Zsh.
+How you enable these marks in your shell varies from shell to shell. Below are tutorials for CMD, PowerShell, and others.
 
 ### PowerShell (`pwsh.exe`)
 
@@ -317,8 +321,143 @@ bash-5.2$ echo "|${PS1}|"
 bash-5.2$ echo "|${PS2}|"
 ||
 ```
+### Zsh
 
-> **Note**:
+> [!IMPORTANT]
+> Some themes may have built-in shell integrations that can conflict with this
+> tutorial, refer to your theme's documentation first. Transient prompts
+> are known to have issues with `OSC 133 ; B ST` ("_FTCS_COMMAND_START_").
+
+Zsh provides the special hook functions `precmd`, `preexec` and `chpwd`:
+
+* `precmd` - Executed before each prompt.
+* `preexec` - Executed just after a command has been read and is about to be executed.
+* `chpwd` - Executed whenever the current working directory is changed.
+
+We'll be using these hooks to mark the start of a prompt, start of command output, end of command output, and to tell the Terminal about the CWD.
+
+To mark the beginning of a command we can use the Zsh Line Editor special widget `zle-line-init`, which is executed every time the line editor is started to read a new line of input.
+
+Add the following to your `.zshrc`:
+
+```zsh
+# CWD
+keep_current_path() {
+    printf "\e]9;9;%s\e\\" "$(wslpath -w "$PWD")"
+}
+chpwd_functions+=(keep_current_path)
+
+mark_prompt_start() {
+  printf "\e]133;A\e\\"
+}
+
+mark_command_start() {
+  # Only emit mark if at the start of a command line
+  if [[ $CONTEXT == "start" ]]; then
+    printf "\e]133;B\e\\"
+  fi
+}
+
+mark_command_executed() {
+  printf "\e]133;C\e\\"
+}
+
+mark_command_finished() {
+  # The special variable ? expands to the exit status of the last command
+  printf "\e]133;D;%s\e\\" $?
+}
+
+# Before each prompt, emit a mark for the end of the previous command
+# And after that, a mark for the start of the prompt
+precmd_functions+=(mark_command_finished mark_prompt_start)
+
+# Starting to read new line of input
+zle -N zle-line-init mark_command_start
+
+# Command has been read and is about to be executed
+preexec_functions+=(mark_command_executed)
+```
+
+### Fish
+
+For the fish shell, you can enable shell integration by creating a new file, for example ~/.config/fish/conf.d/wt_integration.fish, and adding the following script.
+
+This script leverages fish's event system to automatically send the necessary shell integration sequences. It is designed to be robust, only activating when in an interactive session within Windows Terminal (by checking for the $WT_SESSION variable). It also includes a specific function to correctly report the current working directory when running under WSL by using wslpath.
+
+Add the following to your `~/.config/fish/conf.d/wt_integration.fish` file:
+
+```fish
+# Only activate in an interactive session running inside Windows Terminal
+if status --is-interactive; and set -q WT_SESSION
+
+    # Define the FTCS (Final Term Command Sequences) for shell integration
+    set -g __fish_wt_prompt_start (printf "\e]133;A\e\\")
+    set -g __fish_wt_prompt_end (printf "\e]133;B\e\\")
+    set -g __fish_wt_cmd_executed (printf "\e]133;C\e\\")
+    set -g __fish_wt_cmd_finished_pre (printf "\e]133;D;")
+    set -g __fish_wt_cmd_finished_post (printf "\e\\")
+
+    # Event handler: Fired before a command is executed.
+    # Sends the "Command Executed" sequence.
+    function __fish_wt_preexec --on-event fish_preexec
+        printf '%s' $__fish_wt_cmd_executed
+    end
+
+    # Event handler: Fired after a command has finished.
+    # Sends the "Command Finished" sequence with the command's exit status.
+    function __fish_wt_postexec --on-event fish_postexec
+        printf '%s%s%s' $__fish_wt_cmd_finished_pre $status $__fish_wt_cmd_finished_post
+    end
+
+    # Event handler: Fired before the prompt is displayed.
+    # Updates the terminal's current working directory (CWD).
+    # Uses wslpath to translate WSL paths to Windows paths for compatibility.
+    function __fish_wt_update_cwd --on-event fish_prompt
+        printf "\e]9;9;\"%s\"\e\\" (wslpath -w (pwd))
+    end
+
+    # Overrides the default fish_prompt function to wrap it with FTCS sequences.
+    # This example shows a simple prompt. See below for a Starship example.
+    function fish_prompt
+        # Send "Prompt Start" sequence
+        printf '%s' $__fish_wt_prompt_start
+
+        # --- YOUR PROMPT GENERATION LOGIC GOES HERE ---
+        # A basic example:
+        printf '%s@%s %s> ' (whoami) (hostname|cut -d . -f 1) (prompt_pwd)
+
+        # Send "Prompt End" (or "Command Start") sequence
+        printf '%s' $__fish_wt_prompt_end
+    end
+
+end
+```
+
+#### Starship Setup
+
+If you are using Starship as your prompt, you will need to modify the fish_prompt function to wrap the starship command. This ensures Starship's output is correctly placed between the start and end prompt markers.
+
+Replace the fish_prompt function from the script above with the following:
+
+```fish
+function fish_prompt
+    set -l last_status $status
+    # Get the number of background jobs
+    set -l job_count (count (jobs -p))
+
+    # Send "Prompt Start" sequence
+    printf '%s' $__fish_wt_prompt_start
+
+    # Render the Starship prompt and remove any trailing newlines
+    starship prompt --status=$last_status --jobs=$job_count | tr -d "\n"
+    
+    # Send "Prompt End" (or "Command Start") sequence
+    printf '%s' $__fish_wt_prompt_end
+end
+```
+
+
+> [!NOTE]
 > Don't see your favorite shell here? If you figure it out, feel free to [contribute a solution for your preferred shell!](https://github.com/MicrosoftDocs/terminal/compare)
 
 ## Shell integration features
