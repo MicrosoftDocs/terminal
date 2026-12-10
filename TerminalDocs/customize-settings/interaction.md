@@ -374,9 +374,9 @@ ___
 :::row:::
 :::column span="":::
 
-The context menu in the Windows Terminal is an easy way to access common actions quickly. When this is set to `true`, a right-click in the Terminal will activate the context menu. When set to `false`, a right-click will paste.
+Set [`rightClickContextMenu`](./profile-advanced.md#right-click-context-menu) in your profile to `true` to open the context menu when you right-click in the terminal.
 
-The context menu can also be opened with the `showContextMenu` action, regardless if this setting is enabled or not.
+You can also open the menu with the `showContextMenu` action, regardless of this setting.
 
 :::column-end:::
 :::column span="":::
@@ -385,14 +385,6 @@ The context menu can also be opened with the `showContextMenu` action, regardles
 
 :::column-end:::
 :::row-end:::
-
-**Property name:** `experimental.rightClickContextMenu`
-
-**Necessity:** Optional
-
-**Accepts:** `true`, `false`
-
-**Default value:** `false`
 
 <br />
 
