@@ -190,6 +190,13 @@ The second case is that the installation is only for the current user. In this c
 
 Note that both the `ProgramData` and `LocalAppData` folders are known folders that the installer should access. If the `Windows Terminal\Fragments` directory doesn't exist, the installer should create it. The `{app-name}` should be unique to your application and the `{file-name}.json` can be anything - the terminal reads all .json files in that directory.
 
+If you create a fragment with a script, run it from a process that can write to the
+shared fragment directory. The Microsoft Store distribution of Python can redirect
+writes under `%LOCALAPPDATA%` to its package's private cache. Terminal looks for
+per-user fragments in the shared directory shown above. Use a Python installation
+from [python.org](https://www.python.org/downloads/windows/) if your script needs to
+write directly to that directory. See the [Python documentation on file redirection](https://docs.python.org/3.13/using/windows.html#redirection-of-local-data-registry-and-temporary-paths).
+
 ## Distributing media resources with your fragment extension
 
 As of Windows Terminal 1.24, fragment extensions can distribute media resources such as images and pixel shaders to be used with the `icon`, `backgroundImage`, `experimental.pixelShaderPath` and `experimental.pixelShaderImagePath` properties on profiles and actions.
