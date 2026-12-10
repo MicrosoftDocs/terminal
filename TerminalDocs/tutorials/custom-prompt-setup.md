@@ -93,11 +93,18 @@ oh-my-posh init pwsh --config "$env:POSH_THEMES_PATH\paradox.omp.json" | Invoke-
 
 Now, each new PowerShell instance will start by importing Oh My Posh and setting your theme.
 
-If you receive a script error when trying to open a new PowerShell instance, your Execution Policy for PowerShell may be restricted. To set your PowerShell Execution Policy to unrestricted, you will need to launch PowerShell as an administrator and then use the following command:
+If PowerShell reports that script execution is disabled when loading your profile,
+check the effective execution policy and the policy at each scope:
 
 ```powershell
-Set-ExecutionPolicy -ExecutionPolicy Unrestricted
+Get-ExecutionPolicy
+Get-ExecutionPolicy -List
 ```
+
+`MachinePolicy` and `UserPolicy` settings come from Group Policy and take precedence.
+On a managed device, ask your administrator which policy applies to profile scripts.
+See [about execution policies](/powershell/module/microsoft.powershell.core/about/about_execution_policies)
+for how PowerShell evaluates policies and handles scripts from different sources.
 
 > [!NOTE]
 > This is not your Windows Terminal profile. Your PowerShell profile is a script that runs every time PowerShell starts. [Learn more about PowerShell profiles](/powershell/module/microsoft.powershell.core/about/about_profiles).
