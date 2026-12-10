@@ -40,19 +40,19 @@ For example, this default setting uses the shortcut key <kbd>Ctrl+Shift+1</kbd> 
 ### Commands with command line arguments
 
 ```json
-{ "command": { "action": "wt", "commandline": "value" }, "keys": "modifiers+key" }
+{ "command": { "action": "wt", "commandline": "value" }, "id": "User.MyCommand" }
 ```
 
-For example, this default setting uses the shortcut key <kbd>Ctrl+Shift+O</kbd> to use [`wt`](../command-line-arguments.md) to open a new PowerShell tab with additional panes for Command Prompt and Ubuntu:
+For example, this action uses [`wt`](../command-line-arguments.md) to open a new PowerShell tab with additional panes for Command Prompt and Ubuntu. The [keybindings example](#keybindings) assigns <kbd>Ctrl+Shift+O</kbd> to the action by its ID.
 
 ```json
 {
-  "command": 
+  "command":
   {
     "action": "wt",
     "commandline": "new-tab pwsh.exe ; split-pane -p \"Command Prompt\" -d C:\\ ; split-pane -p \"Ubuntu\" -H"
   },
-  "keys": "ctrl+shift+o"
+  "id": "User.MyCoolSetup"
 }
 ```
 
