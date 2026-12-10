@@ -224,13 +224,13 @@ Enables use of the experimental text rendering engine for the profile. This is a
 
 ___
 
-## Right click context menu ([Preview](https://aka.ms/terminal-preview))
+## Right click context menu
 
-When enabled, right-click will open a context menu with options to copy, paste, and more. When disabled, right-click will paste the contents of the clipboard into the terminal.
-With [shell integration enabled](../tutorials/shell-integration.md), right-click will also allow you to select the current command or output.
-This is an experimental feature, and its continued existence is not guaranteed.
+When enabled, right-click opens a context menu with options to copy, paste, and more. With [shell integration enabled](../tutorials/shell-integration.md), the menu also lets you select the current command or its output.
 
-**Property name:** `experimental.rightClickContextMenu`
+When disabled, right-click copies selected text or pastes if there's no selection. If [copy on select](./interaction.md#automatically-copy-selection-to-clipboard) is enabled, right-click pastes even when text is selected.
+
+**Property name:** `rightClickContextMenu`
 
 **Necessity:** Optional
 
@@ -238,8 +238,7 @@ This is an experimental feature, and its continued existence is not guaranteed.
 
 **Default value:** `false`
 
-> [!IMPORTANT]
-> This feature is only available in [Windows Terminal Preview](https://aka.ms/terminal-preview).
+Windows Terminal 1.24 also accepts `experimental.rightClickContextMenu` as a legacy name. Use `rightClickContextMenu` in new settings.
 
 <br />
 
