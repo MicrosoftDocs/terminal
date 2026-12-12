@@ -57,7 +57,7 @@ This officially supported mode of execution stores Windows Terminal settings in 
 to `WindowsTerminal.exe`.
 
 The packaged or preinstallation kit distributions of Windows Terminal don't support portable mode.
-
+The `language` setting has no effect in Portable mode due to a Windows platform limitation.
 Portable mode runs only on Windows 10 version 2004 (10.019041) or higher. 
 
 ### Why use Portable mode?
