@@ -285,7 +285,7 @@ An example of this setting might look like:
         {
             "type": "folder",
             "name": "WSL",
-            "entries": [ { "type": "matchProfiles", "source": "Microsoft.Terminal.Wsl" } ]
+            "entries": [ { "type": "matchProfiles", "source": "Windows.Terminal.Wsl" } ]
         },
         { "type": "remainingProfiles" }
     ]
@@ -381,13 +381,13 @@ This will return a list of the remaining profiles, in the order they appear in t
 
 This entry type is similar to the remaining profiles entry. This entry will expand to a list of profiles that all match a given property. You can match based on the profiles by `name`, `commandline`, or `source`.
 
-For example, in Windows Terminal 1.24 and later, use a regular expression to match profile sources that begin with `Microsoft.Terminal.`:
+For example, in Windows Terminal 1.24 and later, use a regular expression to match profile sources that begin with `Windows.Terminal.`:
 
 ```json
-{ "type": "matchProfiles", "source": "Microsoft\\.Terminal\\..*" }
+{ "type": "matchProfiles", "source": "Windows\\.Terminal\\..*" }
 ```
 
-This entry includes profiles from sources such as `Microsoft.Terminal.Wsl` and `Microsoft.Terminal.Azure`. Note that the `source` property is set from automatically generated profiles. If you are manually creating a profile and enter a custom source property, it will not be recognized by matchProfiles and the profile will not appear in the list.
+This entry includes profiles from sources such as `Windows.Terminal.Wsl` and `Windows.Terminal.Azure`. Note that the `source` property is set from automatically generated profiles. If you are manually creating a profile and enter a custom source property, it will not be recognized by matchProfiles and the profile will not appear in the list.
 
 The pattern must match the entire property value. Escape literal periods and other regular expression metacharacters, and escape each backslash again for JSON. Earlier versions use a literal full-string comparison.
 
