@@ -285,7 +285,7 @@ An example of this setting might look like:
         {
             "type": "folder",
             "name": "WSL",
-            "entries": [ { "type": "matchProfiles", "source": "Microsoft.Terminal.Wsl" } ]
+            "entries": [ { "type": "matchProfiles", "source": "Windows.Terminal.Wsl" } ]
         },
         { "type": "remainingProfiles" }
     ]
@@ -381,23 +381,23 @@ This will return a list of the remaining profiles, in the order they appear in t
 
 This entry type is similar to the remaining profiles entry. This entry will expand to a list of profiles that all match a given property. You can match based on the profiles by `name`, `commandline`, or `source`.
 
-For example:
+For example, in Windows Terminal 1.24 and later, use a regular expression to match profile sources that begin with `Windows.Terminal.`:
 
 ```json
-{ "type": "matchProfiles", "source": "Microsoft.Terminal.Wsl" }
+{ "type": "matchProfiles", "source": "Windows\\.Terminal\\..*" }
 ```
 
-Will create a set of entries that are all profiles with the `source` property set to `Microsoft.Terminal.Wsl`. Note that the `source` property is set from automatically generated profiles. If you are manually creating a profile and enter a custom source property, it will not be recognized by matchProfiles and the profile will not appear in the list.
+This entry includes profiles from sources such as `Windows.Terminal.Wsl` and `Windows.Terminal.Azure`. Note that the `source` property is set from automatically generated profiles. If you are manually creating a profile and enter a custom source property, it will not be recognized by matchProfiles and the profile will not appear in the list.
 
-A full string comparison is done on these properties - not a regex or partial string match.
+The pattern must match the entire property value. Escape literal periods and other regular expression metacharacters, and escape each backslash again for JSON. Earlier versions use a literal full-string comparison.
 
 ##### Parameters
 
 | Name | Necessity | Accepts | Description |
 | ---- | --------- | ------- | ----------- |
-| `name` | Optional | Profile name as a string | A value to compare to the `name` of the profile. |
-| `commandline` | Optional | Command line as a string | A value to compare to the `commandline` of the profile. |
-| `source` | Optional | Profile source as a string | A value to compare to the `source` of the profile. |
+| `name` | Optional | Regular expression | A pattern to match against the profile's `name`. |
+| `commandline` | Optional | Regular expression | A pattern to match against the profile's `commandline`. |
+| `source` | Optional | Regular expression | A pattern to match against the profile's `source`. |
 
 #### Action
 
